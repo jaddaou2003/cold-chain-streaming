@@ -1,0 +1,29 @@
+digraph G {
+  rankdir=TB; bgcolor="white"; pad=0.3; nodesep=0.5; ranksep=0.55;
+  node [shape=box, style="rounded", fontname="Helvetica", fontsize=11, color="#333333", margin="0.18,0.1"];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  subgraph cluster_c { label="Collection"; fontname="Helvetica"; fontsize=10; color="#999999"; style="dashed";
+    sim [label="simulator.py\n8 fridges, 1 reading / 2 s\n(container: simulator)"];
+    inj [label="inject.py\nbreakdown, door,\nduplicate, late event"]; }
+  subgraph cluster_m { label="Message queuing (system of record)"; fontname="Helvetica"; fontsize=10; color="#999999"; style="dashed";
+    kafka [label="Kafka 3.9 (KRaft)\ntopic fridge-readings\n3 partitions, key = fridge_id\nretention 7 days\n(container: kafka)"]; }
+  subgraph cluster_a { label="Analysis + in-memory store"; fontname="Helvetica"; fontsize=10; color="#999999"; style="dashed";
+    spark [label="Spark Structured Streaming 3.5\nparse, watermark 2 min, dedup event_id,\nbroadcast join with fridges.csv\nQ1 readings  |  Q2 windows 5 min / 1 min\nthreshold rules + failure classifier\n(container: spark)"];
+    state [label="state store + checkpoints\noffsets, dedup ids, open windows\n(volume: checkpoints)"];
+    csv [label="fridges.csv\n(static catalogue)"]; }
+  subgraph cluster_s { label="Long-term storage (derived data)"; fontname="Helvetica"; fontsize=10; color="#999999"; style="dashed";
+    mongo [label="MongoDB 7\nreadings, fridge_windows,\nalerts, metrics\n(container: mongo)"]; }
+  subgraph cluster_d { label="Data access"; fontname="Helvetica"; fontsize=10; color="#999999"; style="dashed";
+    dash [label="Streamlit dashboard\nrefresh every 3 s\nlocalhost:8501\n(container: dashboard)"]; }
+
+  sim -> kafka [label="JSON events\nacks=all, idempotent"];
+  inj -> kafka [label="test events", style=dashed];
+  inj -> sim [label="control file", style=dashed];
+  kafka -> spark [label="readStream\n(offsets in checkpoint)"];
+  csv -> spark [label="read once"];
+  spark -> state [dir=both, arrowsize=0.6];
+  spark -> mongo [label="foreachBatch\nidempotent upserts"];
+  mongo -> dash [label="queries"];
+  kafka -> mongo [label="can be rebuilt by replaying the log", style=dotted, constraint=false, fontcolor="#777777"];
+}
