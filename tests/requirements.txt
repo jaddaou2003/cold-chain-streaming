@@ -1,0 +1,7 @@
+pyspark==3.5.3
+pymongo==4.8.0
+mongomock
+pytest
+scikit-learn==1.9.1
+joblib
+numpy
