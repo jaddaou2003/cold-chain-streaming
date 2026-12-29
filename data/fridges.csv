@@ -1,0 +1,9 @@
+fridge_id,pharmacy,city,content,min_temp,max_temp
+F01,Pharmacie des Lilas,Paris 20e,Vaccines,2.0,8.0
+F02,Pharmacie des Lilas,Paris 20e,Insulin,2.0,8.0
+F03,Pharmacie du Canal,Paris 10e,Vaccines,2.0,8.0
+F04,Pharmacie du Canal,Paris 10e,Biologics,2.0,8.0
+F05,Pharmacie Montsouris,Paris 14e,Vaccines,2.0,8.0
+F06,Pharmacie Montsouris,Paris 14e,Insulin,2.0,8.0
+F07,Pharmacie de la Gare,Montreuil,Vaccines,2.0,8.0
+F08,Pharmacie de la Gare,Montreuil,Eye drops,2.0,8.0
